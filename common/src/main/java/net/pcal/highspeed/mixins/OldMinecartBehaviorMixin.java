@@ -113,8 +113,8 @@ public abstract class OldMinecartBehaviorMixin {
             double smaller = Math.min(getModifiedMaxSpeed(), lastMaxSpeed);
             final AbstractMinecart minecart = ((MinecartBehaviorAccessor) this).getMinecart();
             final Vec3 vel = minecart.getDeltaMovement();
-            minecart.setDeltaMovement(new Vec3(Mth.clamp(vel.x, -smaller, smaller), 0.0,
-                    Mth.clamp(vel.z, -smaller, smaller)));
+            minecart.setDeltaMovement(new Vec3(Math.clamp(vel.x, -smaller, smaller), 0.0,
+                    Math.clamp(vel.z, -smaller, smaller)));
         }
         lastMaxSpeed = currentMaxSpeed;
     }
@@ -129,7 +129,7 @@ public abstract class OldMinecartBehaviorMixin {
         if (!client.isPlayerRiding(minecart)) return;
         final double override = getModifiedMaxSpeed();
         final Vec3 vel = minecart.getDeltaMovement();
-        final Vec3 nominalVelocity = new Vec3(Mth.clamp(vel.x, -override, override), 0.0, Mth.clamp(vel.z, -override, override));
+        final Vec3 nominalVelocity = new Vec3(Math.clamp(vel.x, -override, override), 0.0, Math.clamp(vel.z, -override, override));
         final Double nominalSpeed = (nominalVelocity.horizontalDistance() * 20);
         final String display;
         if (!HighspeedService.getInstance().isSpeedometerTrueSpeedEnabled()) {
