@@ -13,12 +13,13 @@ import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.phys.Vec3;
 import net.pcal.highspeed.HighspeedClientService;
 import net.pcal.highspeed.HighspeedService;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -55,10 +56,10 @@ public abstract class OldMinecartBehaviorMixin {
         clampVelocity();
     }
 
-    @Redirect(method = "moveAlongTrack", at = @At(value = "INVOKE", ordinal = 0, target = "java/lang/Math.min(DD)D"))
-    public double speedClamp(double d1, double d2) {
+    @WrapOperation(method = "moveAlongTrack", at = @At(value = "INVOKE", ordinal = 0, target = "java/lang/Math.min(DD)D"))
+    public double speedClamp(double d1, double d2, Operation<Double> original) {
         final double maxSpeed = getModifiedMaxSpeed();
-        return maxSpeed == VANILLA_MAX_SPEED ? Math.min(d1, d2) // i.e. preserve vanilla behavior
+        return maxSpeed == VANILLA_MAX_SPEED ? original.call(d1, d2) // i.e. preserve vanilla behavior
                 : Math.min(maxSpeed * SQRT_TWO, d2);
     }
 
